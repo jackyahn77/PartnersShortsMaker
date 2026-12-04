@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>파트너스 쇼츠 제작</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1b2434;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --purple: #6366f1;
+      --warn: #f59e0b;
+      --border: #283548;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-sub { font-size: 10px; font-weight: 700; color: #34d399; letter-spacing: 0.6px; }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .date-badge {
+      background: #272112;
+      border: 1px solid #92400e;
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .section { padding: 12px 14px 0; }
+    .step-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .step-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .add-btn {
+      background: transparent;
+      border: 0;
+      color: #60a5fa;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .scroll-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .scroll-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .chip.sub-active { background: var(--accent-2); border-color: var(--accent-2); color: #052e16; font-weight: 800; }
+    .summary-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-cat { background: var(--surface-2); color: #cbd5e1; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .pill-sub { background: rgba(16, 185, 129, 0.16); color: #34d399; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+    .banner-subtext { font-size: 11px; color: var(--muted); margin-top: 5px; }
+    .refresh-btn {
+      background: var(--purple);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .scene-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .scene-bar::-webkit-scrollbar { display: none; }
+    .scene-chip {
+      flex: 0 0 auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .scene-chip.active { background: var(--warn); border-color: var(--warn); color: #111827; }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    canvas#shortsCanvas {
+      width: 100%;
+      max-width: 320px;
+      aspect-ratio: 9 / 16;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+      max-width: 320px;
+    }
+    button.action {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.action.secondary { background: var(--surface-2); border: 1px solid var(--border); }
+    button.action.green { background: var(--accent-2); color: #052e16; }
+    .script-box {
+      white-space: pre-line;
+      font-size: 13px;
+      color: #e5e7eb;
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 10px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .item-edit {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .item-head { font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .link-item {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .status { font-size: 12px; color: #6ee7b7; min-height: 18px; text-align: center; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(19, 26, 38, 0.97);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      padding: 7px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active { background: var(--surface-2); color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div>
+        <div class="brand-sub">PARTNERS SHORTS STUDIO · 9:16</div>
+        <div class="brand">파트너스 쇼츠 제작</div>
+        <div class="brand-desc">대분류 → 인기 10대 품목 → 판매 1~5위 비교</div>
+      </div>
+      <button class="date-badge" id="dateBtn" onclick="editBaseDate()">2026년 12월 4일 기준</button>
+    </header>
+
+    <div class="section">
+      <div class="step-row-head">
+        <div class="step-label">STEP 1. 대분류 카테고리</div>
+        <div class="step-label" id="activeCatLabel" style="color:#93c5fd;">가전/디지털</div>
+      </div>
+      <div class="scroll-row" id="catRow"></div>
+
+      <div class="step-row-head" style="margin-top:10px;">
+        <div class="step-label">STEP 2. 카테고리별 인기 TOP 10 품목</div>
+        <button class="add-btn" onclick="addSubItem()">+ 품목 추가</button>
+      </div>
+      <div class="scroll-row" id="itemTypeRow"></div>
+
+      <div class="summary-banner">
+        <div>
+          <div class="banner-pills">
+            <span class="pill-cat" id="bannerCat">가전/디지털</span>
+            <span style="color:#64748b;">›</span>
+            <span class="pill-sub" id="bannerSub">무선청소기 TOP 5</span>
+          </div>
+          <div class="banner-subtext" id="bannerCriteria">도입 → 5위~1위 순차 비교 → 마지막 핵심 3관왕 재확인</div>
+        </div>
+        <button class="refresh-btn" onclick="renderAll()">대본 갱신</button>
+      </div>
+    </div>
+
+    <div class="section" id="tab-video">
+      <div class="card">
+        <div class="step-row-head">
+          <div class="step-label" style="color:#f87171;">● 9:16 쇼츠 영상 프리뷰</div>
+          <div class="step-label" id="sceneLabel" style="color:#fbbf24;">장면 1/7 · 도입</div>
+        </div>
+        <div class="scene-bar" id="sceneBar"></div>
+        <div class="canvas-wrap">
+          <canvas id="shortsCanvas" width="540" height="960"></canvas>
+          <div class="btn-row">
+            <button class="action" onclick="playPreview()">재생 / 음성</button>
+            <button class="action green" onclick="recordAndDownload()">영상 다운로드</button>
+          </div>
+          <button class="action secondary" style="width:100%;max-width:320px;" onclick="stopAll()">정지</button>
+          <div class="status" id="statusMsg"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-label">음성 나레이션 대본 (핵심 멘트)</div>
+        <div class="script-box" id="scriptBox"></div>
+      </div>
+    </div>
+
+    <div class="section" id="tab-edit" style="display:none;">
+      <div class="card" id="editContainer"></div>
+    </div>
+
+    <div class="section" id="tab-links" style="display:none;">
+      <div class="card">
+        <button class="action" style="width:100%;margin-bottom:10px;" onclick="copyAllLinks()">1~5위 링크 전체 복사</button>
+        <div id="linksContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="video" onclick="switchTab('video')">영상·대본</button>
+    <button class="nav-btn" data-tab="edit" onclick="switchTab('edit')">1~5위 스펙</button>
+    <button class="nav-btn" data-tab="links" onclick="switchTab('links')">링크 모음</button>
+  </nav>
+
+  <script>
+    let baseDateText = "2026년 12월 4일 기준";
+    let selectedCatIdx = 0;
+    let selectedSubIdx = 0;
+    let currentScene = 0;
+    let animTimer = null;
+    let isPlaying = false;
+
+    const CATEGORIES = [
+      { name: "가전/디지털", items: ["무선청소기", "미니냉장고", "무선이어폰", "로봇청소기", "미니 가습기", "제습기", "공기청정기", "캠핑용 무선선풍기", "LED 데스크 스탠드", "스마트 체중계"] },
+      { name: "주방가전", items: ["에어프라이어", "휴대용 블렌더", "전기포트", "계란찜기", "진공포장기", "미니 믹서기", "전동 거품기", "멀티쿠커", "저당밥솥", "미니 오븐"] },
+      { name: "컴퓨터/모바일", items: ["보조배터리", "GaN 고속충전기", "무선 마우스", "기계식 키보드", "포터블 모니터", "C타입 허브", "태블릿 거치대", "외장 SSD", "웹캠", "블루투스 스피커"] },
+      { name: "차량/캠핑", items: ["차량용 무선청소기", "차박 매트", "휴대용 랜턴", "차량용 고속충전기", "차량용 공기청정기", "트렁크 정리함", "접이식 테이블", "캠핑 의자", "점프스타터", "차량용 거치대"] },
+      { name: "뷰티/헬스", items: ["마사지건", "구강세정기", "전동칫솔", "고데기", "헤어드라이어", "괄사 마사지기", "눈 마사지기", "체성분계", "피부관리기", "충전식 손난로"] }
+    ];
+
+    const SCENE_NAMES = ["도입", "5위", "4위", "3위", "2위", "1위", "핵심재확인"];
+    const dataStore = {};
+
+    function getCriteriaForItem(catName, subName) {
+      if (subName.includes("청소기")) {
+        return [
+          { label: "강력 흡입력", key: "suction", unit: "Pa", dir: "max", desc: "흡입력" },
+          { label: "초경량 휴대성", key: "weight", unit: "kg", dir: "min", desc: "무게" },
+          { label: "고출력 모터", key: "power", unit: "W", dir: "max", desc: "출력" }
+        ];
+      }
+      if (catName === "컴퓨터/모바일" || subName.includes("보조배터리") || subName.includes("이어폰") || subName.includes("충전기") || subName.includes("랜턴")) {
+        return [
+          { label: "초소형 크기", key: "sizeVal", unit: "mm", dir: "min", desc: "크기" },
+          { label: "초경량 휴대성", key: "weight", unit: "g", dir: "min", desc: "무게" },
+          { label: "대용량·고출력", key: "capacity", unit: "mAh/W", dir: "max", desc: "용량·출력" }
+        ];
+      }
+      return [
+        { label: "저소비전력", key: "ecoPower", unit: "W", dir: "min", desc: "소비전력" },
+        { label: "고출력 성능", key: "power", unit: "W", dir: "max", desc: "출력" },
+        { label: "넉넉한 용량", key: "capacity", unit: "L", dir: "max", desc: "용량" }
+      ];
+    }
+
+    function makeDefaultTop5(catName, subName, catIdx, subIdx) {
+      const baseNum = (catIdx + 1) * 100 + (subIdx + 1) * 10;
+      const isMobile = (catName === "컴퓨터/모바일" || subName.includes("보조배터리") || subName.includes("이어폰") || subName.includes("충전기"));
+      const weights = isMobile ? [185, 142, 118, 210, 164] : [1.45, 1.18, 0.96, 1.62, 1.31];
+      const sizeVals = [115, 124, 102, 132, 118];
+      const thicknesses = ["58mm", "64mm", "49mm", "71mm", "61mm"];
+      const suctions = [22000, 26000, 19500, 29000, 24000];
+      const powers = [250, 320, 210, 380, 290];
+      const ecoPowers = [45, 38, 32, 52, 41];
+      const capacities = isMobile ? [10000, 20000, 10000, 25000, 15000] : [3.5, 4.5, 2.8, 5.5, 4.0];
+
+      return [5, 4, 3, 2, 1].map((rank, idx) => {
+        const maxP = 89000 + idx * 12000 + baseNum * 50;
+        const minP = Math.round(maxP * 0.62);
+        const curP = Math.round(minP + ((5 - rank) * 4500));
+        return {
+          rank,
+          company: `브랜드${String.fromCharCode(65 + idx)}`,
+          product: `${subName} 프로 ${rank}세대`,
+          model: `MD-${baseNum}-${rank}0`,
+          maxPrice: maxP,
+          minPrice: minP,
+          curPrice: curP,
+          weight: weights[idx],
+          weightText: isMobile ? `${weights[idx]}g` : `${weights[idx]}kg`,
+          sizeVal: sizeVals[idx],
+          size: `${sizeVals[idx]}×68×210mm`,
+          thickness: thicknesses[idx],
+          suction: suctions[idx],
+          power: powers[idx],
+          ecoPower: ecoPowers[idx],
+          capacity: capacities[idx],
+          link: `https://link.coupang.com/a/sample-${catIdx}-${subIdx}-${rank}`
+        };
+      });
+    }
+
+    function getCurrentTop5() {
+      const key = `${selectedCatIdx}_${selectedSubIdx}`;
+      if (!dataStore[key]) {
+        const catName = CATEGORIES[selectedCatIdx].name;
+        const subName = CATEGORIES[selectedCatIdx].items[selectedSubIdx];
+        dataStore[key] = makeDefaultTop5(catName, subName, selectedCatIdx, selectedSubIdx);
+      }
+      return dataStore[key];
+    }
+
+    function getWinners() {
+      const catName = CATEGORIES[selectedCatIdx].name;
+      const subName = CATEGORIES[selectedCatIdx].items[selectedSubIdx];
+      const list = getCurrentTop5();
+      const criteria = getCriteriaForItem(catName, subName);
+      return criteria.map(c => {
+        const sorted = [...list].sort((a, b) => c.dir === "min" ? (a[c.key] - b[c.key]) : (b[c.key] - a[c.key]));
+        const best = sorted[0];
+        const valText = c.key === "weight" ? best.weightText : `${best[c.key].toLocaleString("ko-KR")}${c.unit}`;
+        return { ...c, best, valText };
+      });
+    }
+
+    function fmtWon(n) {
+      return Number(n || 0).toLocaleString("ko-KR") + "원";
+    }
+
+    function buildScript() {
+      const subName = CATEGORIES[selectedCatIdx].items[selectedSubIdx];
+      const list = getCurrentTop5();
+      const lines = [
+        `${baseDateText} ${subName} 판매순위 탑 5를 소개합니다.`
+      ];
+      list.forEach(item => {
+        lines.push(
+          `${item.rank}위는 ${item.company}의 ${item.product}, ${item.model}입니다. 최고가 ${fmtWon(item.maxPrice)}이며 현재가는 ${fmtWon(item.curPrice)}입니다.`
+        );
+      });
+      const winners = getWinners();
+      lines.push(
+        `5개 상품 중 ${winners[0].desc} 기준 가장 뛰어난 제품은 ${winners[0].best.product} ${winners[0].valText}, ${winners[1].desc} 기준 추천 제품은 ${winners[1].best.product} ${winners[1].valText}, ${winners[2].desc} 기준 최고 제품은 ${winners[2].best.product} ${winners[2].valText}입니다.`
+      );
+      return lines.join("
+");
+    }
+
+    function renderChips() {
+      const catRow = document.getElementById("catRow");
+      catRow.innerHTML = CATEGORIES.map((c, i) =>
+        `<button class="chip ${i === selectedCatIdx ? "active" : ""}" onclick="selectCat(${i})">${c.name}</button>`
+      ).join("");
+
+      const subRow = document.getElementById("itemTypeRow");
+      subRow.innerHTML = CATEGORIES[selectedCatIdx].items.map((name, i) =>
+        `<button class="chip ${i === selectedSubIdx ? "sub-active" : ""}" onclick="selectSub(${i})">${i + 1}. ${name}</button>`
+      ).join("");
+
+      const sceneBar = document.getElementById("sceneBar");
+      sceneBar.innerHTML = SCENE_NAMES.map((name, i) =>
+        `<button class="scene-chip ${i === currentScene ? "active" : ""}" onclick="jumpScene(${i})">${name}</button>`
+      ).join("");
+    }
+
+    function selectCat(i) {
+      selectedCatIdx = i;
+      selectedSubIdx = 0;
+      currentScene = 0;
+      renderAll();
+    }
+
+    function selectSub(i) {
+      selectedSubIdx = i;
+      currentScene = 0;
+      renderAll();
+    }
+
+    function jumpScene(i) {
+      currentScene = i;
+      renderChips();
+      drawScene(i);
+    }
+
+    function addSubItem() {
+      const name = prompt("추가할 품목 이름을 입력하세요. (예: 미니 건조기)");
+      if (name && name.trim()) {
+        CATEGORIES[selectedCatIdx].items.push(name.trim());
+        selectedSubIdx = CATEGORIES[selectedCatIdx].items.length - 1;
+        currentScene = 0;
+        renderAll();
+      }
+    }
+
+    function editBaseDate() {
+      const next = prompt("영상 상단 기준일 문구를 입력하세요.", baseDateText);
+      if (next && next.trim()) {
+        baseDateText = next.trim();
+        renderAll();
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+      ["video", "edit", "links"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tabName ? "block" : "none";
+      });
+      if (tabName === "edit") renderEditForm();
+      if (tabName === "links") renderLinks();
+    }
+
+    function renderEditForm() {
+      const list = getCurrentTop5();
+      const container = document.getElementById("editContainer");
+      container.innerHTML = list.map((item, idx) => `
+        <div class="item-edit">
+          <div class="item-head">${item.rank}위 항목 편집</div>
+          <div class="grid-2">
+            <div><label>제조사(회사)</label><input value="${item.company}" onchange="updateField(${idx},'company',this.value)" /></div>
+            <div><label>모델명</label><input value="${item.model}" onchange="updateField(${idx},'model',this.value)" /></div>
+          </div>
+          <div><label>제품명</label><input value="${item.product}" onchange="updateField(${idx},'product',this.value)" /></div>
+          <div class="grid-3">
+            <div><label>최고가</label><input type="number" value="${item.maxPrice}" onchange="updateField(${idx},'maxPrice',Number(this.value))" /></div>
+            <div><label>최저가</label><input type="number" value="${item.minPrice}" onchange="updateField(${idx},'minPrice',Number(this.value))" /></div>
+            <div><label>현재가</label><input type="number" value="${item.curPrice}" onchange="updateField(${idx},'curPrice',Number(this.value))" /></div>
+          </div>
+          <div class="grid-3">
+            <div><label>무게(숫자)</label><input type="number" step="0.01" value="${item.weight}" onchange="updateWeight(${idx},Number(this.value))" /></div>
+            <div><label>두께(자막)</label><input value="${item.thickness}" onchange="updateField(${idx},'thickness',this.value)" /></div>
+            <div><label>크기(자막)</label><input value="${item.size}" onchange="updateField(${idx},'size',this.value)" /></div>
+          </div>
+          <div class="grid-3">
+            <div><label>흡입력(Pa)</label><input type="number" value="${item.suction}" onchange="updateField(${idx},'suction',Number(this.value))" /></div>
+            <div><label>출력(W)</label><input type="number" value="${item.power}" onchange="updateField(${idx},'power',Number(this.value))" /></div>
+            <div><label>소비전력(W)</label><input type="number" value="${item.ecoPower}" onchange="updateField(${idx},'ecoPower',Number(this.value))" /></div>
+          </div>
+          <div><label>제휴 링크</label><input value="${item.link}" onchange="updateField(${idx},'link',this.value)" /></div>
+        </div>
+      `).join("");
+    }
+
+    function updateWeight(idx, num) {
+      const item = getCurrentTop5()[idx];
+      item.weight = num;
+      item.weightText = num >= 20 ? `${num}g` : `${num}kg`;
+      document.getElementById("scriptBox").textContent = buildScript();
+      drawScene(currentScene);
+    }
+
+    function updateField(idx, field, val) {
+      getCurrentTop5()[idx][field] = val;
+      document.getElementById("scriptBox").textContent = buildScript();
+      drawScene(currentScene);
+    }
+
+    function renderLinks() {
+      const list = [...getCurrentTop5()].sort((a, b) => a.rank - b.rank);
+      document.getElementById("linksContainer").innerHTML = list.map(item => `
+        <div class="link-item">
+          <strong>${item.rank}위. ${item.company} ${item.product} (${item.model})</strong><br/>
+          현재가 ${fmtWon(item.curPrice)} · ${item.link}
+        </div>
+      `).join("");
+    }
+
+    function copyAllLinks() {
+      const list = [...getCurrentTop5()].sort((a, b) => a.rank - b.rank);
+      const text = list.map(i => `${i.rank}위 ${i.product} (${i.model}) - ${i.link}`).join("
+");
+      navigator.clipboard?.writeText(text).then(() => {
+        setStatus("1~5위 링크가 클립보드에 복사되었습니다.");
+      }).catch(() => {
+        setStatus("복사 권한을 확인해 주세요.");
+      });
+    }
+
+    function drawScene(sceneIdx) {
+      currentScene = sceneIdx;
+      document.getElementById("sceneLabel").textContent = `장면 ${sceneIdx + 1}/7 · ${SCENE_NAMES[sceneIdx]}`;
+      const canvas = document.getElementById("shortsCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const subName = CATEGORIES[selectedCatIdx].items[selectedSubIdx];
+      const list = getCurrentTop5();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#272112";
+      ctx.fillRect(28, 28, w - 56, 52);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 28, w - 56, 52);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(baseDateText, w / 2, 62);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "bold 32px sans-serif";
+      ctx.fillText(`${subName} 판매순위 TOP 5`, w / 2, 130);
+
+      if (sceneIdx === 0) {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "24px sans-serif";
+        ctx.fillText("5위부터 1위까지 가격과 스펙을 확인하세요", w / 2, 360);
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 22px sans-serif";
+        ctx.fillText("마지막에 핵심 기준별 3관왕 카드를 보여드립니다", w / 2, 410);
+      } else if (sceneIdx >= 1 && sceneIdx <= 5) {
+        const item = list[sceneIdx - 1];
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(36, 200, w - 72, 440);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText(`${item.rank}위 · ${item.company}`, w / 2, 260);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 27px sans-serif";
+        ctx.fillText(item.product, w / 2, 310);
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "22px sans-serif";
+        ctx.fillText(`모델명: ${item.model}`, w / 2, 350);
+
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 26px sans-serif";
+        ctx.fillText(`현재가 ${fmtWon(item.curPrice)}`, w / 2, 418);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "20px sans-serif";
+        ctx.fillText(`최고가 ${fmtWon(item.maxPrice)} / 최저가 ${fmtWon(item.minPrice)}`, w / 2, 460);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "19px sans-serif";
+        ctx.fillText(`무게 ${item.weightText} · 두께 ${item.thickness} · 출력 ${item.power}W`, w / 2, 528);
+        ctx.fillText(`크기 ${item.size} · 소비전력 ${item.ecoPower}W`, w / 2, 566);
+      } else {
+        const winners = getWinners();
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(32, 185, w - 64, 510);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "bold 27px sans-serif";
+        ctx.fillText("핵심 선택 기준 3가지 재확인", w / 2, 235);
+
+        winners.forEach((win, i) => {
+          const y = 270 + i * 130;
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(52, y, w - 104, 110);
+          ctx.fillStyle = "#34d399";
+          ctx.font = "bold 19px sans-serif";
+          ctx.fillText(`①②③`.charAt(i) + ` ${win.label} (${win.valText})`, w / 2, y + 36);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 21px sans-serif";
+          ctx.fillText(`${win.best.rank}위 · ${win.best.product}`, w / 2, y + 72);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "17px sans-serif";
+          ctx.fillText(`${win.best.company} · ${win.best.model} · 현재가 ${fmtWon(win.best.curPrice)}`, w / 2, y + 98);
+        });
+      }
+
+      ctx.fillStyle = "rgba(0,0,0,0.78)";
+      ctx.fillRect(24, h - 170, w - 48, 130);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "bold 19px sans-serif";
+      const subCaption = sceneIdx === 0 ? `${baseDateText} ${subName} TOP 5 소개` :
+        sceneIdx <= 5 ? `${list[sceneIdx - 1].rank}위 ${list[sceneIdx - 1].product} | 무게 ${list[sceneIdx - 1].weightText} · 크기 ${list[sceneIdx - 1].size}` :
+        "5개 상품 중 핵심 스펙별 추천 모델 재확인";
+      ctx.fillText(subCaption, w / 2, h - 98);
+    }
+
+    function playPreview() {
+      stopAll();
+      isPlaying = true;
+      const lines = buildScript().split("
+");
+      let idx = 0;
+
+      const step = () => {
+        if (!isPlaying) return;
+        const scene = idx === 0 ? 0 : (idx <= 5 ? idx : 6);
+        renderChips();
+        drawScene(scene);
+        setStatus(lines[idx] || "");
+
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(lines[idx]);
+          utter.lang = "ko-KR";
+          utter.rate = 1.05;
+          utter.onend = () => {
+            idx++;
+            if (idx < lines.length && isPlaying) step();
+            else stopAll("재생이 완료되었습니다.");
+          };
+          window.speechSynthesis.speak(utter);
+        } else {
+          animTimer = setTimeout(() => {
+            idx++;
+            if (idx < lines.length && isPlaying) step();
+            else stopAll("재생이 완료되었습니다.");
+          }, 2200);
+        }
+      };
+      step();
+    }
+
+    function recordAndDownload() {
+      const canvas = document.getElementById("shortsCanvas");
+      if (!canvas.captureStream || typeof MediaRecorder === "undefined") {
+        setStatus("이 브라우저는 영상 녹화를 지원하지 않습니다. Chrome 최신 버전을 사용해 주세요.");
+        return;
+      }
+      stopAll();
+      const stream = canvas.captureStream(30);
+      const chunks = [];
+      let recorder;
+      try {
+        recorder = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp8" });
+      } catch (e) {
+        recorder = new MediaRecorder(stream);
+      }
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${CATEGORIES[selectedCatIdx].items[selectedSubIdx]}_TOP5_쇼츠.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus("쇼츠 영상 파일이 다운로드되었습니다.");
+      };
+
+      recorder.start();
+      setStatus("쇼츠 영상 생성 중...");
+      let s = 0;
+      const iv = setInterval(() => {
+        drawScene(s);
+        s++;
+        if (s > 6) {
+          clearInterval(iv);
+          recorder.stop();
+        }
+      }, 1100);
+    }
+
+    function stopAll(msg = "정지되었습니다.") {
+      isPlaying = false;
+      if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      setStatus(msg);
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusMsg").textContent = msg;
+    }
+
+    function renderAll() {
+      const catName = CATEGORIES[selectedCatIdx].name;
+      const subName = CATEGORIES[selectedCatIdx].items[selectedSubIdx];
+      document.getElementById("dateBtn").textContent = baseDateText;
+      document.getElementById("activeCatLabel").textContent = catName;
+      document.getElementById("bannerCat").textContent = catName;
+      document.getElementById("bannerSub").textContent = `${subName} TOP 5`;
+      renderChips();
+      document.getElementById("scriptBox").textContent = buildScript();
+      drawScene(currentScene);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
