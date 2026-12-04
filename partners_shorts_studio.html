@@ -26,7 +26,7 @@
       color: var(--text);
       line-height: 1.45;
     }
-    button, .chip, .scene-chip, .nav-btn, .date-badge, .add-btn, .refresh-btn {
+    button, .chip, .scene-chip, .nav-btn, .date-badge, .add-btn, .refresh-btn, .dur-btn {
       touch-action: manipulation;
     }
     .app-shell {
@@ -134,6 +134,27 @@
       padding: 12px;
       margin-top: 10px;
     }
+    .dur-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dur-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dur-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
     .scene-bar {
       display: flex;
       gap: 6px;
@@ -187,6 +208,7 @@
     }
     button.action.secondary { background: var(--surface-2); border: 1px solid var(--border); }
     button.action.green { background: var(--accent-2); color: #052e16; }
+    button.action.small { padding: 7px 10px; font-size: 12px; }
     .script-box {
       white-space: pre-line;
       font-size: 13px;
@@ -204,7 +226,48 @@
       padding: 10px;
       margin-bottom: 10px;
     }
-    .item-head { font-size: 13px; font-weight: 800; color: #93c5fd; margin-bottom: 8px; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 8px;
+    }
+    .photo-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .photo-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .photo-empty {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
@@ -298,6 +361,13 @@
           <div class="step-label" style="color:#f87171;">● 9:16 쇼츠 영상 프리뷰</div>
           <div class="step-label" id="sceneLabel" style="color:#fbbf24;">장면 1/7 · 도입</div>
         </div>
+
+        <div class="dur-row">
+          <button class="dur-btn active" data-dur="30" onclick="selectDuration(30)">30초 내외 (기본)</button>
+          <button class="dur-btn" data-dur="40" onclick="selectDuration(40)">40초 내외</button>
+          <button class="dur-btn" data-dur="50" onclick="selectDuration(50)">50초 내외</button>
+        </div>
+
         <div class="scene-bar" id="sceneBar"></div>
         <div class="canvas-wrap">
           <canvas id="shortsCanvas" width="540" height="960"></canvas>
@@ -328,6 +398,8 @@
     </div>
   </div>
 
+  <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelected(event)" />
+
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="video" onclick="switchTab('video')">영상·대본</button>
     <button class="nav-btn" data-tab="edit" onclick="switchTab('edit')">1~5위 스펙</button>
@@ -339,6 +411,8 @@
     let selectedCatIdx = 0;
     let selectedSubIdx = 0;
     let currentScene = 0;
+    let targetDurationSec = 30;
+    let pendingPhotoIdx = null;
     let animTimer = null;
     let isPlaying = false;
 
@@ -352,6 +426,19 @@
 
     const SCENE_NAMES = ["도입", "5위", "4위", "3위", "2위", "1위", "핵심재확인"];
     const dataStore = {};
+
+    function getSceneDurationMs() {
+      return Math.round((targetDurationSec * 1000) / SCENE_NAMES.length);
+    }
+
+    function selectDuration(sec) {
+      targetDurationSec = sec;
+      document.querySelectorAll(".dur-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.dur) === sec);
+      });
+      const perSceneSec = (sec / SCENE_NAMES.length).toFixed(1);
+      setStatus(`영상 길이 설정: 약 ${sec}초 (장면당 약 ${perSceneSec}초)`);
+    }
 
     function getCriteriaForItem(catName, subName) {
       if (subName.includes("청소기")) {
@@ -407,6 +494,8 @@
           power: powers[idx],
           ecoPower: ecoPowers[idx],
           capacity: capacities[idx],
+          photoDataUrl: "",
+          photoImg: null,
           link: `https://link.coupang.com/a/sample-${catIdx}-${subIdx}-${rank}`
         };
       });
@@ -521,12 +610,59 @@
       if (tabName === "links") renderLinks();
     }
 
+    function pickPhoto(idx) {
+      pendingPhotoIdx = idx;
+      const input = document.getElementById("photoFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    function handlePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file || pendingPhotoIdx === null) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const targetItem = getCurrentTop5()[pendingPhotoIdx];
+          targetItem.photoDataUrl = reader.result;
+          targetItem.photoImg = img;
+          pendingPhotoIdx = null;
+          renderEditForm();
+          drawScene(currentScene);
+          setStatus(`${targetItem.rank}위 제품 사진이 등록되었습니다.`);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto(idx) {
+      const targetItem = getCurrentTop5()[idx];
+      targetItem.photoDataUrl = "";
+      targetItem.photoImg = null;
+      renderEditForm();
+      drawScene(currentScene);
+    }
+
     function renderEditForm() {
       const list = getCurrentTop5();
       const container = document.getElementById("editContainer");
       container.innerHTML = list.map((item, idx) => `
         <div class="item-edit">
-          <div class="item-head">${item.rank}위 항목 편집</div>
+          <div class="item-head">
+            <span>${item.rank}위 항목 편집</span>
+          </div>
+          <div class="photo-box">
+            ${item.photoDataUrl
+              ? `<img class="photo-thumb" src="${item.photoDataUrl}" alt="${item.rank}위 사진" />`
+              : `<div class="photo-empty">사진<br/>없음</div>`
+            }
+            <div style="flex:1;display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="action small" onclick="pickPhoto(${idx})">제품 사진 선택</button>
+              ${item.photoDataUrl ? `<button class="action secondary small" onclick="clearPhoto(${idx})">사진 삭제</button>` : ""}
+            </div>
+          </div>
           <div class="grid-2">
             <div><label>제조사(회사)</label><input value="${item.company}" onchange="updateField(${idx},'company',this.value)" /></div>
             <div><label>모델명</label><input value="${item.model}" onchange="updateField(${idx},'model',this.value)" /></div>
@@ -590,6 +726,27 @@
       }
     }
 
+    function drawContainImage(ctx, img, boxX, boxY, boxW, boxH) {
+      ctx.save();
+      ctx.fillStyle = "#0b1220";
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      const imgRatio = img.width / img.height;
+      const boxRatio = boxW / boxH;
+      let drawW = boxW;
+      let drawH = boxH;
+      let drawX = boxX;
+      let drawY = boxY;
+      if (imgRatio > boxRatio) {
+        drawH = boxW / imgRatio;
+        drawY = boxY + (boxH - drawH) / 2;
+      } else {
+        drawW = boxH * imgRatio;
+        drawX = boxX + (boxW - drawW) / 2;
+      }
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    }
+
     function drawScene(sceneIdx) {
       currentScene = sceneIdx;
       document.getElementById("sceneLabel").textContent = `장면 ${sceneIdx + 1}/7 · ${SCENE_NAMES[sceneIdx]}`;
@@ -620,39 +777,53 @@
       if (sceneIdx === 0) {
         ctx.fillStyle = "#cbd5e1";
         ctx.font = "24px sans-serif";
-        ctx.fillText("5위부터 1위까지 가격과 스펙을 확인하세요", w / 2, 360);
+        ctx.fillText("5위부터 1위까지 가격과 스펙을 확인하세요", w / 2, 350);
         ctx.fillStyle = "#34d399";
         ctx.font = "bold 22px sans-serif";
-        ctx.fillText("마지막에 핵심 기준별 3관왕 카드를 보여드립니다", w / 2, 410);
+        ctx.fillText(`총 길이 약 ${targetDurationSec}초 · 마지막 3관왕 재확인`, w / 2, 405);
       } else if (sceneIdx >= 1 && sceneIdx <= 5) {
         const item = list[sceneIdx - 1];
         ctx.fillStyle = "#1e293b";
-        ctx.fillRect(36, 200, w - 72, 440);
+        ctx.fillRect(34, 175, w - 68, 575);
 
         ctx.fillStyle = "#fbbf24";
-        ctx.font = "bold 34px sans-serif";
-        ctx.fillText(`${item.rank}위 · ${item.company}`, w / 2, 260);
+        ctx.font = "bold 30px sans-serif";
+        ctx.fillText(`${item.rank}위 · ${item.company}`, w / 2, 220);
 
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 27px sans-serif";
-        ctx.fillText(item.product, w / 2, 310);
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(item.product, w / 2, 258);
+
+        if (item.photoImg) {
+          drawContainImage(ctx, item.photoImg, 130, 278, 280, 210);
+          ctx.strokeStyle = "#475569";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(130, 278, 280, 210);
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(130, 278, 280, 210);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "18px sans-serif";
+          ctx.fillText("1~5위 스펙 탭에서", w / 2, 372);
+          ctx.fillText("제품 사진을 선택해 주세요", w / 2, 402);
+        }
 
         ctx.fillStyle = "#94a3b8";
-        ctx.font = "22px sans-serif";
-        ctx.fillText(`모델명: ${item.model}`, w / 2, 350);
+        ctx.font = "20px sans-serif";
+        ctx.fillText(`모델명: ${item.model}`, w / 2, 524);
 
         ctx.fillStyle = "#34d399";
         ctx.font = "bold 26px sans-serif";
-        ctx.fillText(`현재가 ${fmtWon(item.curPrice)}`, w / 2, 418);
+        ctx.fillText(`현재가 ${fmtWon(item.curPrice)}`, w / 2, 572);
 
         ctx.fillStyle = "#e2e8f0";
-        ctx.font = "20px sans-serif";
-        ctx.fillText(`최고가 ${fmtWon(item.maxPrice)} / 최저가 ${fmtWon(item.minPrice)}`, w / 2, 460);
+        ctx.font = "19px sans-serif";
+        ctx.fillText(`최고가 ${fmtWon(item.maxPrice)} / 최저가 ${fmtWon(item.minPrice)}`, w / 2, 614);
 
         ctx.fillStyle = "#cbd5e1";
-        ctx.font = "19px sans-serif";
-        ctx.fillText(`무게 ${item.weightText} · 두께 ${item.thickness} · 출력 ${item.power}W`, w / 2, 528);
-        ctx.fillText(`크기 ${item.size} · 소비전력 ${item.ecoPower}W`, w / 2, 566);
+        ctx.font = "18px sans-serif";
+        ctx.fillText(`무게 ${item.weightText} · 두께 ${item.thickness} · 출력 ${item.power}W`, w / 2, 668);
+        ctx.fillText(`크기 ${item.size} · 소비전력 ${item.ecoPower}W`, w / 2, 704);
       } else {
         const winners = getWinners();
         ctx.fillStyle = "#1e293b";
@@ -692,6 +863,7 @@
       stopAll();
       isPlaying = true;
       const lines = buildScript().split("\n");
+      const perSceneMs = getSceneDurationMs();
       let idx = 0;
 
       const step = () => {
@@ -701,23 +873,33 @@
         drawScene(scene);
         setStatus(lines[idx] || "");
 
+        const nextAction = () => {
+          idx++;
+          if (idx < lines.length && isPlaying) {
+            animTimer = setTimeout(step, 250);
+          } else {
+            stopAll("재생이 완료되었습니다.");
+          }
+        };
+
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(lines[idx]);
           utter.lang = "ko-KR";
-          utter.rate = 1.05;
+          utter.rate = targetDurationSec === 30 ? 1.15 : (targetDurationSec === 40 ? 1.0 : 0.9);
+          let finished = false;
+          const guardTimer = setTimeout(() => {
+            if (!finished) { finished = true; nextAction(); }
+          }, Math.max(perSceneMs, 2500));
           utter.onend = () => {
-            idx++;
-            if (idx < lines.length && isPlaying) step();
-            else stopAll("재생이 완료되었습니다.");
+            if (!finished) { finished = true; clearTimeout(guardTimer); nextAction(); }
+          };
+          utter.onerror = () => {
+            if (!finished) { finished = true; clearTimeout(guardTimer); nextAction(); }
           };
           window.speechSynthesis.speak(utter);
         } else {
-          animTimer = setTimeout(() => {
-            idx++;
-            if (idx < lines.length && isPlaying) step();
-            else stopAll("재생이 완료되었습니다.");
-          }, 2200);
+          animTimer = setTimeout(nextAction, perSceneMs);
         }
       };
       step();
@@ -744,23 +926,28 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${CATEGORIES[selectedCatIdx].items[selectedSubIdx]}_TOP5_쇼츠.webm`;
+        a.download = `${CATEGORIES[selectedCatIdx].items[selectedSubIdx]}_TOP5_${targetDurationSec}초쇼츠.webm`;
         a.click();
         URL.revokeObjectURL(url);
-        setStatus("쇼츠 영상 파일이 다운로드되었습니다.");
+        setStatus(`약 ${targetDurationSec}초 분량 쇼츠 영상 파일이 다운로드되었습니다.`);
       };
 
+      const perSceneMs = getSceneDurationMs();
       recorder.start();
-      setStatus("쇼츠 영상 생성 중...");
+      setStatus(`약 ${targetDurationSec}초 쇼츠 영상 생성 중...`);
       let s = 0;
+      drawScene(s);
+      s++;
       const iv = setInterval(() => {
-        drawScene(s);
-        s++;
-        if (s > 6) {
+        if (s < SCENE_NAMES.length) {
+          renderChips();
+          drawScene(s);
+          s++;
+        } else {
           clearInterval(iv);
           recorder.stop();
         }
-      }, 1100);
+      }, perSceneMs);
     }
 
     function stopAll(msg = "정지되었습니다.") {
